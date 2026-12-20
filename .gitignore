@@ -6,3 +6,4 @@
 /stop
 *.exe
 *.pdb
+/language.txt

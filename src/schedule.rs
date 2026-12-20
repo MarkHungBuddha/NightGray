@@ -1,3 +1,4 @@
+use crate::language::tr;
 use serde::{Deserialize, Serialize};
 pub const SECOND: i64 = 10_000_000;
 const MIN: i64 = 60 * SECOND;
@@ -163,23 +164,30 @@ impl Schedule {
     }
     pub fn validate(&self) -> Result<(), String> {
         if !(0..=3155378975999999999).contains(&self.until) || self.periods.len() > 1440 {
-            return Err("排程資料超出範圍".into());
+            return Err(tr("排程資料超出範圍", "Schedule values out of range").into());
         }
         let mut used = [0; 1440];
         for (i, p) in self.periods.iter().enumerate() {
             let n = i + 1;
-            let (a, b) = p
-                .range()
-                .ok_or_else(|| format!("第 {n} 段請填兩個不同的時間，格式為 HH:mm。"))?;
+            let (a, b) = p.range().ok_or_else(|| {
+                translated!(
+                    "第 {n} 段請填兩個不同的時間，格式為 HH:mm。",
+                    "Period {n} needs two different times in HH:mm format."
+                )
+            })?;
             if p.effect().is_none() {
-                return Err(format!(
-                    "第 {n} 段的色碼或強度無效，或顏色太暗。請使用 #RRGGBB 並調低強度。"
+                return Err(translated!(
+                    "第 {n} 段的色碼或強度無效，或顏色太暗。請使用 #RRGGBB 並調低強度。",
+                    "Period {n} is too dark or invalid. Check #RRGGBB and strength."
                 ));
             }
             for m in a..if a < b { b } else { b + 1440 } {
                 let prev = &mut used[(m % 1440) as usize];
                 if *prev != 0 {
-                    return Err(format!("第 {prev} 段與第 {n} 段的時間重疊。"));
+                    return Err(translated!(
+                        "第 {prev} 段與第 {n} 段的時間重疊。",
+                        "Periods {prev} and {n} overlap."
+                    ));
                 }
                 *prev = n;
             }
@@ -187,8 +195,13 @@ impl Schedule {
         Ok(())
     }
     pub fn parse(text: &str) -> Result<Self, String> {
-        let s: Self = serde_json::from_str(text.trim_start_matches('\u{feff}'))
-            .map_err(|e| format!("JSON 第 {} 行格式有誤。", e.line()))?;
+        let s: Self = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| {
+            translated!(
+                "JSON 第 {} 行格式有誤。",
+                "Invalid JSON on line {}.",
+                e.line()
+            )
+        })?;
         s.validate()?;
         Ok(s)
     }
@@ -263,25 +276,26 @@ impl Schedule {
     pub fn detail(&self, t: i64) -> String {
         if self.until > t {
             let s = (self.until - t + SECOND - 1) / SECOND;
-            format!(
+            translated!(
                 "還有 {:02}:{:02}:{:02} 恢復原設定",
+                "Resumes in {:02}:{:02}:{:02}",
                 s / 3600,
                 s / 60 % 60,
                 s % 60
             )
         } else if !self.enabled {
-            "自動排程已停用".into()
+            tr("自動排程已停用", "Schedule disabled").into()
         } else if self.periods.is_empty() {
-            "尚未新增時段".into()
+            tr("尚未新增時段", "No periods yet").into()
         } else {
             let next = self.next(t);
             format!(
-                "{}　{}",
+                "{} {}",
                 clock(next % DAY / MIN),
                 if self.index(next).is_none() {
-                    "恢復原色"
+                    tr("恢復原色", "Restore original colors")
                 } else {
-                    "切換到下一個時段"
+                    tr("切換到下一個時段", "Next period")
                 }
             )
         }

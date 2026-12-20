@@ -1,4 +1,7 @@
 #![windows_subsystem = "windows"]
+#[macro_use]
+mod language;
+use language::{english, tr};
 mod filter;
 mod schedule;
 use schedule::*;
@@ -71,7 +74,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, w: usize, l: isize) -> isize {
             if w >> 16 == 0 {
                 PostMessageW(h, ACTION, id, 0);
             } else if w >> 16 == EN_CHANGE as usize {
-                set(h, 8, "儲存時段");
+                set(h, 8, tr("儲存時段", "Save period"));
             }
         }
         WM_CTLCOLORSTATIC | WM_CTLCOLOREDIT => {
@@ -173,17 +176,23 @@ unsafe fn moon() -> HICON {
     )
 }
 
+fn period_title(index: usize, count: usize) -> String {
+    if index < count {
+        translated!("時段  {} / {}", "Period {} / {}", index + 1, count)
+    } else {
+        tr("新增時段", "New period").into()
+    }
+}
+#[test]
+fn period_name_tracks_language() {
+    language::select(true);
+    assert_eq!(period_title(1, 2), "Period 2 / 2");
+    language::select(false);
+    assert_eq!(period_title(1, 2), "時段  2 / 2");
+}
 unsafe fn editor(h: HWND, s: &Schedule, i: usize) {
     let slot = s.periods.get(i).cloned().unwrap_or_default();
-    set(
-        h,
-        24,
-        &if i < s.periods.len() {
-            format!("時段  {} / {}", i + 1, s.periods.len())
-        } else {
-            "新增時段".into()
-        },
-    );
+    set(h, 24, &period_title(i, s.periods.len()));
     set(h, 11, &slot.start);
     set(h, 12, &slot.end);
     set(h, 13, &slot.tint);
@@ -192,12 +201,12 @@ unsafe fn editor(h: HWND, s: &Schedule, i: usize) {
         h,
         34,
         if slot.grayscale {
-            "灰階開"
+            tr("灰階開", "Gray on")
         } else {
-            "灰階關"
+            tr("灰階關", "Gray off")
         },
     );
-    set(h, 8, "儲存時段");
+    set(h, 8, tr("儲存時段", "Save period"));
 }
 unsafe fn draft(h: HWND) -> Slot {
     let field = |id| read(GetDlgItem(h, id));
@@ -206,7 +215,7 @@ unsafe fn draft(h: HWND) -> Slot {
         end: field(12),
         tint: field(13),
         strength: field(14).parse().unwrap_or(255),
-        grayscale: field(34) == "灰階開",
+        grayscale: field(34) == tr("灰階開", "Gray on"),
     }
 }
 unsafe fn warn(h: HWND, text: &str) {
@@ -235,12 +244,17 @@ unsafe fn run() {
         .parent()
         .unwrap()
         .to_owned();
+    let language_path = dir.join("language.txt");
+    language::select(language::preference(
+        &fs::read_to_string(&language_path).unwrap_or_default(),
+        windows_sys::Win32::Globalization::GetUserDefaultUILanguage(),
+    ));
     let path = dir.join("schedule.json");
     let first_run = !path.exists();
     let mut initial_error = None;
     let mut s = if path.exists() {
         fs::read_to_string(&path)
-            .map_err(|_| "無法讀取 schedule.json".to_string())
+            .map_err(|_| tr("無法讀取 schedule.json", "Cannot read schedule.json").to_string())
             .and_then(|v| Schedule::parse(&v))
             .unwrap_or_else(|e| {
                 initial_error = Some(e);
@@ -252,7 +266,8 @@ unsafe fn run() {
     } else {
         let a = Schedule::legacy(&fs::read_to_string(dir.join("schedule.txt")).unwrap_or_default());
         if save(&path, &a).is_err() {
-            initial_error = Some("無法建立 schedule.json".to_string())
+            initial_error =
+                Some(tr("無法建立 schedule.json", "Cannot create schedule.json").to_string())
         }
         a
     };
@@ -305,8 +320,14 @@ unsafe fn run() {
         )
     });
     let add = |id: i32, text: &str, x, y, width, height| {
+        if !GetDlgItem(h, id).is_null() {
+            if !text.is_empty() {
+                set(h, id, text);
+            }
+            return;
+        }
         let (kind, style) = match id {
-            1..=10 | 30..=36 | 40..=44 => (w!("BUTTON"), WS_TABSTOP | BS_OWNERDRAW as u32),
+            1..=10 | 30..=36 | 38 | 40..=44 => (w!("BUTTON"), WS_TABSTOP | BS_OWNERDRAW as u32),
             11..=14 => (
                 w!("EDIT"),
                 WS_TABSTOP | WS_BORDER | ES_CENTER as u32 | ES_AUTOHSCROLL as u32,
@@ -346,48 +367,97 @@ unsafe fn run() {
             );
         }
     };
-    let key = if RegisterHotKey(h, 1, 0x4003, 71) != 0 {
-        "Ctrl + Alt + G　切換黑白與彩色"
+    let shortcut = if RegisterHotKey(h, 1, 0x4003, 71) != 0 {
+        1
     } else if RegisterHotKey(h, 1, 0x4007, 71) != 0 {
-        "Ctrl + Alt + Shift + G　切換黑白與彩色"
+        2
     } else {
-        "快捷鍵已被占用，請點系統匣圖示。"
+        0
     };
-    add(20, "NightGray", 22, 8, 340, 34);
-    add(1, "×", 404, 8, 36, 36);
-    add(21, "", 22, 43, 415, 44);
-    add(22, "", 22, 88, 415, 26);
-    add(2, "", 22, 122, 202, 37);
-    add(3, "", 236, 122, 202, 37);
-    add(23, "暫停灰階，保留色調", 22, 170, 415, 24);
-    for (i, label) in ["15 分鐘", "30 分鐘", "1 小時", "今晚停用"]
+    let labels = || {
+        let key = if shortcut == 1 {
+            tr(
+                "Ctrl + Alt + G 切換黑白與彩色",
+                "Ctrl + Alt + G   Toggle grayscale",
+            )
+        } else if shortcut == 2 {
+            tr(
+                "Ctrl + Alt + Shift + G 切換黑白與彩色",
+                "Ctrl + Alt + Shift + G   Toggle grayscale",
+            )
+        } else {
+            tr(
+                "快捷鍵已被占用，請點系統匣圖示。",
+                "Shortcut unavailable. Use the tray icon.",
+            )
+        };
+        add(20, "NightGray", 22, 8, 252, 34);
+        add(38, tr("English", "繁中"), 290, 8, 104, 36);
+        add(1, "×", 404, 8, 36, 36);
+        add(21, "", 22, 43, 415, 44);
+        add(22, "", 22, 88, 415, 26);
+        add(2, "", 22, 122, 202, 37);
+        add(3, "", 236, 122, 202, 37);
+        add(
+            23,
+            tr("暫停灰階，保留色調", "Pause grayscale and keep the tint"),
+            22,
+            170,
+            415,
+            24,
+        );
+        for (i, label) in [
+            tr("15 分鐘", "15 min"),
+            tr("30 分鐘", "30 min"),
+            tr("1 小時", "1 hour"),
+            tr("今晚停用", "Tonight"),
+        ]
         .iter()
         .enumerate()
-    {
-        add(4 + i as i32, label, 22 + 106 * i as i32, 201, 98, 35);
-    }
-    add(24, "", 22, 256, 130, 34);
-    for (i, label) in ["上一段", "下一段", "新增", "刪除"].iter().enumerate() {
-        add(30 + i as i32, label, 148 + 74 * i as i32, 256, 68, 34);
-    }
-    add(25, "開始", 22, 304, 80, 23);
-    add(26, "結束", 130, 304, 80, 23);
-    add(28, "色碼", 238, 304, 100, 23);
-    add(29, "強度 %", 362, 304, 76, 23);
-    for (i, x) in [22, 130, 238, 362].iter().enumerate() {
-        add(11 + i as i32, "", *x, 332, [96, 96, 112, 76][i], 30);
-    }
-    for (i, label) in ["原色", "暖黃", "琥珀", "玫瑰", "冷藍"].iter().enumerate() {
-        add(40 + i as i32, label, 22 + 85 * i as i32, 374, 76, 34);
-    }
-    add(34, "", 22, 424, 96, 38);
-    add(35, "預覽 10 秒", 130, 424, 142, 38);
-    add(8, "儲存時段", 284, 424, 154, 38);
-    add(36, "開啟 JSON", 22, 482, 134, 34);
-    add(9, "夜間光線設定", 166, 482, 144, 34);
-    add(10, "結束程式", 320, 482, 118, 34);
-    add(27, key, 22, 530, 420, 24);
-    add(37, "", 22, 558, 420, 26);
+        {
+            add(4 + i as i32, label, 22 + 106 * i as i32, 201, 98, 35);
+        }
+        add(24, "", 22, 256, 130, 34);
+        for (i, label) in [
+            tr("上一段", "Prev"),
+            tr("下一段", "Next"),
+            tr("新增", "Add"),
+            tr("刪除", "Delete"),
+        ]
+        .iter()
+        .enumerate()
+        {
+            add(30 + i as i32, label, 148 + 74 * i as i32, 256, 68, 34);
+        }
+        add(25, tr("開始", "Start"), 22, 304, 80, 23);
+        add(26, tr("結束", "End"), 130, 304, 80, 23);
+        add(28, tr("色碼", "Hex color"), 238, 304, 100, 23);
+        add(29, tr("強度 %", "Strength %"), 354, 304, 98, 23);
+        for (i, x) in [22, 130, 238, 362].iter().enumerate() {
+            add(11 + i as i32, "", *x, 332, [96, 96, 112, 76][i], 30);
+        }
+        for (i, label) in [
+            tr("原色", "Original"),
+            tr("暖黃", "Warm"),
+            tr("琥珀", "Amber"),
+            tr("玫瑰", "Rose"),
+            tr("冷藍", "Cool"),
+        ]
+        .iter()
+        .enumerate()
+        {
+            add(40 + i as i32, label, 22 + 85 * i as i32, 374, 76, 34);
+        }
+        add(34, "", 22, 424, 96, 38);
+        add(35, tr("預覽 10 秒", "Preview 10 s"), 130, 424, 142, 38);
+        add(8, tr("儲存時段", "Save period"), 284, 424, 154, 38);
+        add(36, tr("開啟 JSON", "Open JSON"), 22, 482, 134, 34);
+        add(9, tr("夜間光線設定", "Night light"), 166, 482, 144, 34);
+        add(10, tr("結束程式", "Exit"), 320, 482, 118, 34);
+        add(27, key, 22, 530, 420, 24);
+        add(37, "", 22, 558, 420, 26);
+    };
+    labels();
     let mut index = s.index(now().0).unwrap_or(0);
     editor(h, &s, index);
     let mut preview: Option<(Effect, i64)> = None;
@@ -423,7 +493,7 @@ unsafe fn run() {
             if current_stamp != stamp {
                 stamp = current_stamp;
                 match fs::read_to_string(&path)
-                    .map_err(|_| "無法讀取 JSON".to_owned())
+                    .map_err(|_| tr("無法讀取 JSON", "Cannot read JSON").to_owned())
                     .and_then(|v| Schedule::parse(&v))
                 {
                     Ok(new) => {
@@ -432,7 +502,11 @@ unsafe fn run() {
                         index = s.index(t).unwrap_or(0);
                         editor(h, &s, index);
                         preview = None;
-                        set(h, 37, "已重新載入 schedule.json");
+                        set(
+                            h,
+                            37,
+                            tr("已重新載入 schedule.json", "Reloaded schedule.json"),
+                        );
                     }
                     Err(e) => {
                         invalid = true;
@@ -444,12 +518,12 @@ unsafe fn run() {
             let fx = preview.map(|p| p.0).unwrap_or_else(|| s.want(t));
             let result = filter.apply(fx);
             let title = match result {
-                "gray" if fx.rgb != CLEAR.rgb => "灰階＋色調",
-                "gray" => "黑白模式",
-                "tint" => "彩色＋色調",
-                "off" => "原色",
-                "other filter" => "其他濾鏡使用中",
-                _ => "無法切換濾鏡",
+                "gray" if fx.rgb != CLEAR.rgb => tr("灰階＋色調", "Tinted grayscale"),
+                "gray" => tr("黑白模式", "Grayscale"),
+                "tint" => tr("彩色＋色調", "Tinted color"),
+                "off" => tr("原色", "Original"),
+                "other filter" => tr("其他濾鏡使用中", "Another filter is active"),
+                _ => tr("無法切換濾鏡", "Filter unavailable"),
             };
             if last != result {
                 last = result;
@@ -462,12 +536,16 @@ unsafe fn run() {
                 );
             }
             let detail = if let Some((_, end)) = preview {
-                format!("預覽中，{} 秒後復原", (end - t + SECOND - 1) / SECOND)
+                translated!(
+                    "預覽中，{} 秒後復原",
+                    "Preview ends in {} s",
+                    (end - t + SECOND - 1) / SECOND
+                )
             } else if invalid {
-                "設定檔有誤，請檢查 JSON".into()
+                tr("設定檔有誤，請檢查 JSON", "Check the JSON configuration").into()
             } else if let Some(i) = s.index(t).filter(|_| s.enabled) {
                 let p = &s.periods[i];
-                format!("{}　{}%　·　{}", p.tint, p.strength, s.detail(t))
+                format!("{} {}% · {}", p.tint, p.strength, s.detail(t))
             } else {
                 s.detail(t)
             };
@@ -477,20 +555,20 @@ unsafe fn run() {
                 h,
                 2,
                 if result == "gray" {
-                    "切換為彩色"
+                    tr("切換為彩色", "Switch to color")
                 } else {
-                    "切換為黑白"
+                    tr("切換為黑白", "Switch to grayscale")
                 },
             );
             set(
                 h,
                 3,
                 if t < s.until {
-                    "取消暫時切換"
+                    tr("取消暫時切換", "Cancel override")
                 } else if s.enabled {
-                    "停用排程"
+                    tr("停用排程", "Disable schedule")
                 } else {
-                    "啟用排程"
+                    tr("啟用排程", "Enable schedule")
                 },
             );
             let next_tip = format!("NightGray · {title}  {detail}");
@@ -554,6 +632,42 @@ unsafe fn run() {
                 } else {
                     msg.wParam
                 };
+                if id == 38 {
+                    let gray = draft(h).grayscale;
+                    language::select(!english());
+                    labels();
+                    set(h, 24, &period_title(index, s.periods.len()));
+                    set(
+                        h,
+                        34,
+                        if gray {
+                            tr("灰階開", "Gray on")
+                        } else {
+                            tr("灰階關", "Gray off")
+                        },
+                    );
+                    set(h, 37, "");
+                    if invalid {
+                        let err = fs::read_to_string(&path)
+                            .map_err(|_| tr("無法讀取 JSON", "Cannot read JSON").to_owned())
+                            .and_then(|v| Schedule::parse(&v))
+                            .err();
+                        if let Some(err) = err {
+                            set(h, 37, &err)
+                        }
+                    }
+                    if fs::write(&language_path, tr("zh-TW", "en")).is_err() {
+                        warn(
+                            h,
+                            tr(
+                                "無法儲存語言偏好。",
+                                "Could not save your language preference.",
+                            ),
+                        );
+                    }
+                    dirty = true;
+                    continue;
+                }
                 let before = s.clone();
                 preview = None;
                 match id {
@@ -575,7 +689,11 @@ unsafe fn run() {
                         if changed
                             && MessageBoxW(
                                 h,
-                                w!("放棄這個時段尚未儲存的變更？"),
+                                wide(tr(
+                                    "放棄這個時段尚未儲存的變更？",
+                                    "Discard unsaved changes to this period?",
+                                ))
+                                .as_ptr(),
                                 w!("NightGray"),
                                 MB_YESNO | MB_DEFBUTTON2,
                             ) != IDYES
@@ -600,12 +718,12 @@ unsafe fn run() {
                             h,
                             34,
                             if draft(h).grayscale {
-                                "灰階關"
+                                tr("灰階關", "Gray off")
                             } else {
-                                "灰階開"
+                                tr("灰階開", "Gray on")
                             },
                         );
-                        set(h, 8, "儲存時段");
+                        set(h, 8, tr("儲存時段", "Save period"));
                         continue;
                     }
                     40..=44 => {
@@ -621,7 +739,7 @@ unsafe fn run() {
                             preview = Some((f, t + 10 * SECOND));
                             dirty = true
                         } else {
-                            warn(h, "請檢查色碼與強度（0 到 100），或調亮色調。")
+                            warn(h, tr("請檢查色碼與強度（0 到 100），或調亮色調。","Check the hex color and strength (0–100), or choose a lighter tint."))
                         }
                         continue;
                     }
@@ -659,7 +777,7 @@ unsafe fn run() {
                         }
                         if MessageBoxW(
                             h,
-                            w!("確定要刪除這個時段嗎？"),
+                            wide(tr("確定要刪除這個時段嗎？", "Delete this period?")).as_ptr(),
                             w!("NightGray"),
                             MB_YESNO | MB_DEFBUTTON2,
                         ) != IDYES
@@ -686,19 +804,35 @@ unsafe fn run() {
                 }
                 if invalid || stamp != fs::metadata(&path).and_then(|m| m.modified()).ok() {
                     s = before;
-                    warn(h, "JSON 已變更或格式有誤。請先檢查檔案，再儲存。");
+                    warn(
+                        h,
+                        tr(
+                            "JSON 已變更或格式有誤。請先檢查檔案，再儲存。",
+                            "The JSON file changed or is invalid. Check it before saving.",
+                        ),
+                    );
                     continue;
                 }
                 if save(&path, &s).is_err() {
                     s = before;
-                    warn(h, "無法儲存變更，已保留原本的排程。");
+                    warn(
+                        h,
+                        tr(
+                            "無法儲存變更，已保留原本的排程。",
+                            "Could not save changes. Your previous schedule is still active.",
+                        ),
+                    );
                     continue;
                 }
                 stamp = fs::metadata(&path).and_then(|m| m.modified()).ok();
                 if id == 8 || id == 33 {
                     index = index.min(s.periods.len().saturating_sub(1));
                     editor(h, &s, index);
-                    set(h, 37, "已儲存到 schedule.json");
+                    set(
+                        h,
+                        37,
+                        tr("已儲存到 schedule.json", "Saved to schedule.json"),
+                    );
                 }
                 dirty = true;
             }
