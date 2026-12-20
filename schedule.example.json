@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "periods": [
+    {
+      "start": "21:00",
+      "end": "01:00",
+      "tint": "#FFD38A",
+      "strength": 65,
+      "grayscale": false
+    },
+    {
+      "start": "01:00",
+      "end": "07:00",
+      "tint": "#FFBB66",
+      "strength": 75,
+      "grayscale": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+/target/
+/schedule.json
+/schedule.json.tmp
+/schedule.txt
+/status.txt
+/stop
+*.exe
+*.pdb
