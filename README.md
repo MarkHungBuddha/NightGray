@@ -1,6 +1,6 @@
 # NightGray
 
-[產品介紹與色調預覽](https://markhungbuddha.github.io/NightGray/)
+[產品介紹與色調預覽](https://markhungbuddha.github.io/NightGray/?lang=zh)
 
 **繁體中文** · [English](README.en.md)
 
@@ -17,7 +17,9 @@ NightGray 是 Windows 系統匣裡的螢幕色調工具。你可以在晚上讓�
 3. 如果已啟用 Windows 夜間光線，建議先關閉夜間光線和內建排程，以免畫面過黃。NightGray 不會自動更改這兩項設定。
 4. 點「上一段」或「下一段」選取時段，也可以按「新增」。填好時間、色碼、強度和灰階選項後，按「預覽 10 秒」試看，再按「儲存時段」。
 
-目前介面為繁體中文，已在 Windows 11 x64 測試。EXE 未經數位簽章。可在下載資料夾執行 `Get-FileHash .\NightGray.exe -Algorithm SHA256`，比對同一版 Release 的 `SHA256SUMS.txt`。
+Windows 顯示語言為中文時，NightGray 預設使用繁體中文，其他語言則預設使用英文。點右上角的「English」或「繁中」即可切換，偏好會存在程式旁的 `language.txt`。
+
+已在 Windows 11 x64 測試。EXE 未經數位簽章。可在下載資料夾執行 `Get-FileHash .\NightGray.exe -Algorithm SHA256`，比對同一版 Release 的 `SHA256SUMS.txt`。
 
 ## WinGet
 

@@ -8,16 +8,16 @@
 
 NightGray is a Windows tray app that schedules screen tints and grayscale independently. Keep a warm display in the evening, switch to amber grayscale after midnight, and pause grayscale when you need to see a photo in color.
 
-![NightGray showing the overnight amber grayscale period](docs/panel.png)
+![NightGray showing the overnight amber grayscale period](docs/panel-en.png)
 
 ## Install and run
 
 1. Save the EXE in a writable folder such as `%LOCALAPPDATA%\NightGray`. No Rust or .NET installation is required.
 2. Run `NightGray.exe`. The first launch opens the panel and creates `schedule.json` beside the executable. Click the moon in the system tray to reopen the panel.
 3. If Windows Night light is active, turn off both Night light and its schedule to avoid stacking tints. NightGray leaves these Windows settings unchanged.
-4. Use **上一段** (previous), **下一段** (next), or **新增** (add). Enter start and end times, a hex color and strength. Toggle **灰階** (grayscale), try **預覽 10 秒** (10-second preview), then click **儲存時段** (save period).
+4. Use **Prev**, **Next**, or **Add**. Enter start and end times, a hex color and strength. Toggle **Gray on/off**, try **Preview 10 s**, then click **Save period**.
 
-The interface is in Traditional Chinese. Tested on Windows 11 x64. The executable is unsigned. To verify the download, run `Get-FileHash .\NightGray.exe -Algorithm SHA256` and compare it with `SHA256SUMS.txt` from the same release.
+NightGray uses Traditional Chinese for Chinese Windows display languages and English otherwise. Click **English** or **繁中** in the top right to switch languages. The app remembers your choice in `language.txt` beside the EXE. Tested on Windows 11 x64. The executable is unsigned. To verify the download, run `Get-FileHash .\NightGray.exe -Algorithm SHA256` and compare it with `SHA256SUMS.txt` from the same release.
 
 ## WinGet
 
@@ -32,12 +32,12 @@ The [manifests](winget) are available for local validation. Once listed in the c
 | 01:00–07:00 | Amber grayscale | `#FFBB66` | 75% |
 
 - **Ctrl + Alt + G** toggles grayscale until the next schedule boundary. If already taken, NightGray tries **Ctrl + Alt + Shift + G**. Check the bottom of the panel for the active shortcut.
-- Pause grayscale for 15, 30 or 60 minutes, or choose **今晚停用** for the night. Tint stays on. **取消暫時切換** restores the schedule immediately.
-- Close the panel with × or Esc. **結束程式** removes NightGray's filter and exits.
+- Pause grayscale for 15, 30 or 60 minutes, or choose **Tonight** for the night. Tint stays on. **Cancel override** restores the schedule immediately.
+- Close the panel with × or Esc. **Exit** removes NightGray's filter and exits.
 
 ## Edit the schedule
 
-Click **開啟 JSON** to open the configuration in Notepad. See [schedule.example.json](schedule.example.json) for the defaults. Set `enabled` to turn scheduling on or off. Each object in `periods` defines one daily interval.
+Click **Open JSON** to open the configuration in Notepad. See [schedule.example.json](schedule.example.json) for the defaults. Set `enabled` to turn scheduling on or off. Each object in `periods` defines one daily interval.
 
 - `start` and `end` use local 24-hour time (`HH:mm`). The start is inclusive and the end exclusive. Intervals may cross midnight but cannot overlap. Gaps restore original colors.
 - `tint` is a `#RRGGBB` value. `strength` is an integer from 0 to 100. Use 0 with `grayscale: true` for neutral grayscale. Very dark combinations are rejected.

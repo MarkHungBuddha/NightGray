@@ -7,8 +7,8 @@
 <title>NightGray — Windows 螢幕色調與灰階排程</title>
 <meta name="description" content="自訂 Windows 螢幕色調與灰階排程。晚上調暖，凌晨轉灰階，早上自動恢復原色。下載單一 EXE，免安裝。">
 <meta property="og:image" content="https://markhungbuddha.github.io/NightGray/panel.png">
-<link rel="icon" href="moon.svg"><link rel="stylesheet" href="style.css">
-<script defer src="scene.js"></script><script defer src="app.js"></script>
+<link rel="icon" href="moon.svg"><link rel="stylesheet" href="style.css?v=11">
+<script defer src="scene.js"></script><script defer src="app.js?v=11"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -28,12 +28,12 @@
 <section class="hero">
 <div class="sky"><canvas aria-hidden="true"></canvas></div>
 <div class="wrap intro">
-<div class="platform"><svg><use href="#win"/></svg>Windows x64 <i></i> v1.0.0</div>
+<div class="platform"><svg><use href="#win"/></svg>Windows x64 <i></i> v1.1.0</div>
 <h1>NightGray</h1>
 <h2 data-en="Warm evenings. Grayscale nights.">入夜調暖，深夜轉灰階。</h2>
 <p data-en="Set a daily rhythm for your screen. Choose a tint and grayscale for each time period, then wake up to full color.">為每個時段設定螢幕色調與灰階。晚上換成暖黃，凌晨淡去色彩，早上自動恢復原色。</p>
 <a class="cta" href="https://github.com/MarkHungBuddha/NightGray/releases/latest/download/NightGray.exe"><svg><use href="#down"/></svg><span data-en="Download NightGray.exe">下載 NightGray.exe</span></a>
-<div class="meta"><span data-en="Portable · 338.5 KiB">免安裝 · 338.5 KiB</span> <a href="https://github.com/MarkHungBuddha/NightGray/releases/tag/v1.0.0">SHA-256 ↗</a></div>
+<div class="meta"><span data-en="Portable · 341 KiB">免安裝 · 341 KiB</span> <a href="https://github.com/MarkHungBuddha/NightGray/releases/tag/v1.1.0">SHA-256 ↗</a></div>
 </div>
 <div class="preview wrap">
 <div class="hint" data-en="Try a tint on this landscape">點選時段，預覽風景色調</div>
@@ -51,14 +51,14 @@
 <h3 data-en="Edit your schedule in JSON">用 JSON 管理排程</h3>
 <p data-en="Edit schedule.json beside the EXE. NightGray reloads changes within seconds and flags overlapping periods.">直接編輯程式旁的 schedule.json，儲存後幾秒內就會生效。時段重疊時，面板會提醒你。</p>
 <a class="textlink" href="https://github.com/MarkHungBuddha/NightGray/blob/main/schedule.example.json" data-en="View sample schedule ↗">查看排程範例 ↗</a>
-</div><figure><img src="panel.png" alt="NightGray" width="460" height="598"><figcaption data-en="Windows 11 · Traditional Chinese interface">Windows 11 實際畫面 · 繁體中文介面</figcaption></figure></section>
+</div><figure><img src="panel.png?v=11" alt="NightGray" width="460" height="598"><figcaption data-en="Windows 11 · English interface">Windows 11 實際畫面 · 繁體中文介面</figcaption></figure></section>
 <section id="install"><div class="wrap">
 <div class="eyebrow" data-en="GET STARTED">安裝指南</div>
 <h2 data-en="One file. No installer.">下載後，直接執行。</h2>
 <ol>
 <li><h3 data-en="Save NightGray.exe">存放程式</h3><p data-en="Save the EXE in a writable folder. No Rust or .NET installation is required.">把 EXE 放進你有寫入權限的資料夾。不必另外安裝 Rust 或 .NET。</p><code>%LOCALAPPDATA%\NightGray</code></li>
-<li><h3 data-en="Open the panel">開啟面板</h3><p data-en="Run the EXE. The panel opens on first launch. Click the moon in the system tray to open it again. Turn off Windows Night light to avoid doubling the tint.">第一次執行會自動開啟面板。之後點系統匣的月亮圖示就能開啟。建議關閉 Windows 夜間光線和內建排程，避免色調疊加。</p></li>
-<li><h3 data-en="Set your hours">設定時段</h3><p data-en="Click 新增 (add), enter the start and end times, pick a tint and click 儲存時段 (save). The shortcut at the bottom toggles grayscale.">按「新增」，輸入起訖時間，選好色調後按「儲存時段」。面板底部的快捷鍵可以隨時切換灰階。</p></li>
+<li><h3 data-en="Open the panel">開啟面板</h3><p data-en="Run the EXE. The panel opens on first launch. Use the top-right language button to switch to English. Click the moon in the system tray to open it again. Turn off Windows Night light to avoid doubling the tint.">第一次執行會開啟面板，右上角可切換繁中與英文。之後點系統匣的月亮圖示就能開啟。建議關閉 Windows 夜間光線和內建排程，避免色調疊加。</p></li>
+<li><h3 data-en="Set your hours">設定時段</h3><p data-en="Click Add, enter the start and end times, pick a tint and click Save period. The shortcut at the bottom toggles grayscale.">按「新增」，輸入起訖時間，選好色調後按「儲存時段」。面板底部的快捷鍵可以隨時切換灰階。</p></li>
 </ol>
 <a class="cta" href="https://github.com/MarkHungBuddha/NightGray/releases/latest/download/NightGray.exe"><svg><use href="#down"/></svg><span data-en="Download NightGray.exe">下載 NightGray.exe</span></a>
 <p class="fine" data-en="Tested on Windows 11 x64. The EXE is unsigned. Compare its SHA-256 with the checksum on the release page.">已在 Windows 11 x64 測試。EXE 尚未簽章，可到版本頁面比對 SHA-256。</p>

@@ -9,14 +9,17 @@ const title=document.title;
 labels.forEach(el=>el.dataset.zh=el.textContent);
 function displayEnglish(en){
  document.documentElement.lang=en?'en':'zh-Hant-TW';
+ document.querySelector("figure img").src=en?"panel-en.png?v=11":"panel.png?v=11";
+ document.querySelector(".brand").href=en?"?lang=en":"?lang=zh";
  language.lang=en?'zh-Hant-TW':'en';
  labels.forEach(el=>el.textContent=en?el.dataset.en:el.dataset.zh);
  document.title=en?'NightGray — Screen tint and grayscale schedules for Windows':title;
  document.getElementById('guide').href='https://github.com/MarkHungBuddha/NightGray/blob/main/README'+(en?'.en':'')+'.md';
 }
-displayEnglish(location.search==='?lang=en');
+const choice=new URLSearchParams(location.search).get('lang');
+displayEnglish(choice ? choice==='en' : !navigator.language.startsWith('zh'));
 language.onclick=()=>{
  const en=document.documentElement.lang!=='en';
  displayEnglish(en);
- history.replaceState(null,'',location.pathname+(en?'?lang=en':'')+location.hash);
+ history.replaceState(null,'',location.pathname+(en?'?lang=en':'?lang=zh')+location.hash);
 };
