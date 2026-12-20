@@ -1,5 +1,7 @@
 # NightGray
 
+[產品介紹與色調預覽](https://markhungbuddha.github.io/NightGray/)
+
 **繁體中文** · [English](README.en.md)
 
 [下載 NightGray.exe（Windows x64）](https://github.com/MarkHungBuddha/NightGray/releases/latest/download/NightGray.exe) · [版本紀錄與 SHA-256](https://github.com/MarkHungBuddha/NightGray/releases/latest)

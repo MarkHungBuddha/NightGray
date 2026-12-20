@@ -1,5 +1,7 @@
 # NightGray
 
+[Website and interactive preview](https://markhungbuddha.github.io/NightGray/?lang=en)
+
 [繁體中文](README.md) · **English**
 
 [Download NightGray.exe for Windows x64](https://github.com/MarkHungBuddha/NightGray/releases/latest/download/NightGray.exe) · [Release notes and SHA-256](https://github.com/MarkHungBuddha/NightGray/releases/latest)

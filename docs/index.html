@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080f20">
+<title>NightGray — Windows 螢幕色調與灰階排程</title>
+<meta name="description" content="自訂 Windows 螢幕色調與灰階排程。晚上調暖，凌晨轉灰階，早上自動恢復原色。下載單一 EXE，免安裝。">
+<meta property="og:image" content="https://markhungbuddha.github.io/NightGray/panel.png">
+<link rel="icon" href="moon.svg"><link rel="stylesheet" href="style.css">
+<script defer src="scene.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter id="warm" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 .888 0 0 0  0 0 .702 0 0  0 0 0 1 0"/></filter>
+<filter id="amber" color-interpolation-filters="sRGB"><feColorMatrix values=".299 .587 .114 0 0  .2392 .4696 .0912 0 0  .16445 .32285 .0627 0 0  0 0 0 1 0"/></filter>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="win" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/></symbol>
+<symbol id="day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="dusk" viewBox="0 0 24 24"><path d="M3 17h18M6 21h12M7 14a5 5 0 0 1 10 0M12 3v3M3 7l2 2m16-2-2 2"/></symbol>
+<symbol id="night" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11ZM18 3v5m-2.5-2.5h5"/></symbol>
+</defs></svg>
+<header><nav class="wrap"><a class="brand" href="./"><img src="moon.svg" alt="">NightGray</a>
+<a class="navlink" href="#features" data-en="Features">功能介紹</a><a class="navlink" href="#install" data-en="Get started">安裝指南</a>
+<a href="https://github.com/MarkHungBuddha/NightGray">GitHub ↗</a><button id="lang" data-en="繁中" lang="en">EN</button></nav></header>
+<main>
+<section class="hero">
+<div class="sky"><canvas aria-hidden="true"></canvas></div>
+<div class="wrap intro">
+<div class="platform"><svg><use href="#win"/></svg>Windows x64 <i></i> v1.0.0</div>
+<h1>NightGray</h1>
+<h2 data-en="Warm evenings. Grayscale nights.">入夜調暖，深夜轉灰階。</h2>
+<p data-en="Set a daily rhythm for your screen. Choose a tint and grayscale for each time period, then wake up to full color.">為每個時段設定螢幕色調與灰階。晚上換成暖黃，凌晨淡去色彩，早上自動恢復原色。</p>
+<a class="cta" href="https://github.com/MarkHungBuddha/NightGray/releases/latest/download/NightGray.exe"><svg><use href="#down"/></svg><span data-en="Download NightGray.exe">下載 NightGray.exe</span></a>
+<div class="meta"><span data-en="Portable · 338.5 KiB">免安裝 · 338.5 KiB</span> <a href="https://github.com/MarkHungBuddha/NightGray/releases/tag/v1.0.0">SHA-256 ↗</a></div>
+</div>
+<div class="preview wrap">
+<div class="hint" data-en="Try a tint on this landscape">點選時段，預覽風景色調</div>
+<div class="switch" role="group" aria-label="Preview">
+<button aria-pressed="true"><svg><use href="#day"/></svg><span>07:00</span><b data-en="Original">原色</b></button><button aria-pressed="false"><svg><use href="#dusk"/></svg><span>21:00</span><b data-en="Warm">暖黃</b></button><button aria-pressed="false"><svg><use href="#night"/></svg><span>01:00</span><b data-en="Amber gray">琥珀灰階</b></button>
+</div></div>
+</section>
+<section class="wrap feature" id="features"><div>
+<div class="eyebrow" data-en="CUSTOM SCHEDULE">自訂排程</div>
+<h2 data-en="Your screen, on your schedule.">每個時段，都能調成你喜歡的顏色。</h2>
+<h3 data-en="Pick a tint for each period">分時段調整色調</h3>
+<p data-en="Choose a preset or enter a hex color. Adjust the strength and preview it for 10 seconds before saving. Periods can span midnight.">從暖黃、琥珀、玫瑰或冷藍開始，也能填入色碼。調好強度，先預覽 10 秒再儲存。時段可跨午夜。</p>
+<h3 data-en="Pause grayscale, keep the warmth">暫停灰階，保留暖色</h3>
+<p data-en="Need color for a photo? Pause grayscale for 15, 30 or 60 minutes, or until the end of the night. The tint stays on.">想看照片時，可以暫停灰階 15 分鐘、30 分鐘、1 小時，或是今晚都停用。畫面仍會保留暖色。</p>
+<h3 data-en="Edit your schedule in JSON">用 JSON 管理排程</h3>
+<p data-en="Edit schedule.json beside the EXE. NightGray reloads changes within seconds and flags overlapping periods.">直接編輯程式旁的 schedule.json，儲存後幾秒內就會生效。時段重疊時，面板會提醒你。</p>
+<a class="textlink" href="https://github.com/MarkHungBuddha/NightGray/blob/main/schedule.example.json" data-en="View sample schedule ↗">查看排程範例 ↗</a>
+</div><figure><img src="panel.png" alt="NightGray" width="460" height="598"><figcaption data-en="Windows 11 · Traditional Chinese interface">Windows 11 實際畫面 · 繁體中文介面</figcaption></figure></section>
+<section id="install"><div class="wrap">
+<div class="eyebrow" data-en="GET STARTED">安裝指南</div>
+<h2 data-en="One file. No installer.">下載後，直接執行。</h2>
+<ol>
+<li><h3 data-en="Save NightGray.exe">存放程式</h3><p data-en="Save the EXE in a writable folder. No Rust or .NET installation is required.">把 EXE 放進你有寫入權限的資料夾。不必另外安裝 Rust 或 .NET。</p><code>%LOCALAPPDATA%\NightGray</code></li>
+<li><h3 data-en="Open the panel">開啟面板</h3><p data-en="Run the EXE. The panel opens on first launch. Click the moon in the system tray to open it again. Turn off Windows Night light to avoid doubling the tint.">第一次執行會自動開啟面板。之後點系統匣的月亮圖示就能開啟。建議關閉 Windows 夜間光線和內建排程，避免色調疊加。</p></li>
+<li><h3 data-en="Set your hours">設定時段</h3><p data-en="Click 新增 (add), enter the start and end times, pick a tint and click 儲存時段 (save). The shortcut at the bottom toggles grayscale.">按「新增」，輸入起訖時間，選好色調後按「儲存時段」。面板底部的快捷鍵可以隨時切換灰階。</p></li>
+</ol>
+<a class="cta" href="https://github.com/MarkHungBuddha/NightGray/releases/latest/download/NightGray.exe"><svg><use href="#down"/></svg><span data-en="Download NightGray.exe">下載 NightGray.exe</span></a>
+<p class="fine" data-en="Tested on Windows 11 x64. The EXE is unsigned. Compare its SHA-256 with the checksum on the release page.">已在 Windows 11 x64 測試。EXE 尚未簽章，可到版本頁面比對 SHA-256。</p>
+<a class="textlink" id="guide" href="https://github.com/MarkHungBuddha/NightGray/blob/main/README.md" data-en="Verification, startup and removal ↗">檔案驗證、登入啟動與移除方式 ↗</a></div></section>
+</main>
+<footer class="wrap"><span>NightGray · MarkHungBuddha</span><a href="https://github.com/MarkHungBuddha/NightGray/releases" data-en="Releases ↗">版本紀錄 ↗</a><a href="https://github.com/MarkHungBuddha/NightGray/issues" data-en="Issues ↗">回報問題 ↗</a></footer>
+</body></html>
