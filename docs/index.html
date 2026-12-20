@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f20">
-<title>NightGray — Windows 螢幕色調與灰階排程</title>
-<meta name="description" content="自訂 Windows 螢幕色調與灰階排程。晚上調暖，凌晨轉灰階，早上自動恢復原色。下載單一 EXE，免安裝。">
+<title>NightGray — Windows 多時段護眼排程</title>
+<meta name="description" content="自訂 Windows 多時段護眼排程。晚上調暖，凌晨轉灰階，早上自動恢復原色。下載單一 EXE，免安裝。">
 <meta property="og:image" content="https://markhungbuddha.github.io/NightGray/panel.png">
-<link rel="icon" href="moon.svg"><link rel="stylesheet" href="style.css?v=11">
-<script defer src="scene.js"></script><script defer src="app.js?v=11"></script>
+<link rel="icon" href="moon.svg"><link rel="stylesheet" href="style.css?v=12">
+<script defer src="scene.js"></script><script defer src="app.js?v=12"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -22,36 +22,58 @@
 <symbol id="night" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11ZM18 3v5m-2.5-2.5h5"/></symbol>
 </defs></svg>
 <header><nav class="wrap"><a class="brand" href="./"><img src="moon.svg" alt="">NightGray</a>
-<a class="navlink" href="#features" data-en="Features">功能介紹</a><a class="navlink" href="#install" data-en="Get started">安裝指南</a>
+<a class="navlink" href="#features" data-en="Features">功能介紹</a><a class="navlink" href="#eye-care" data-en="Eye care">用眼指南</a><a class="navlink" href="#install" data-en="Get started">安裝指南</a>
 <a href="https://github.com/MarkHungBuddha/NightGray">GitHub ↗</a><button id="lang" data-en="繁中" lang="en">EN</button></nav></header>
 <main>
 <section class="hero">
 <div class="sky"><canvas aria-hidden="true"></canvas></div>
 <div class="wrap intro">
 <div class="platform"><svg><use href="#win"/></svg>Windows x64 <i></i> v1.1.0</div>
-<h1>NightGray</h1>
-<h2 data-en="Warm evenings. Grayscale nights.">入夜調暖，深夜轉灰階。</h2>
-<p data-en="Set a daily rhythm for your screen. Choose a tint and grayscale for each time period, then wake up to full color.">為每個時段設定螢幕色調與灰階。晚上換成暖黃，凌晨淡去色彩，早上自動恢復原色。</p>
+<h1 data-en="Eye comfort on your schedule">多時段護眼排程</h1>
+<p class="lead" data-en="Set a different tint, strength and grayscale mode for each part of your day.">按作息調整色調、強度與灰階。</p>
+<p data-en="Start with a warm tint at 9 PM to reduce blue light. Add grayscale at 1 AM and return to full color at 7 AM. Add or change periods to suit your routine.">晚上 9 點轉暖黃，減少藍光。凌晨 1 點加上灰階，早上 7 點自動恢復原色。時段可自由增減，也能跨午夜。</p>
 <a class="cta" href="https://github.com/MarkHungBuddha/NightGray/releases/latest/download/NightGray.exe"><svg><use href="#down"/></svg><span data-en="Download NightGray.exe">下載 NightGray.exe</span></a>
 <div class="meta"><span data-en="Portable · 341 KiB">免安裝 · 341 KiB</span> <a href="https://github.com/MarkHungBuddha/NightGray/releases/tag/v1.1.0">SHA-256 ↗</a></div>
 </div>
 <div class="preview wrap">
-<div class="hint" data-en="Try a tint on this landscape">點選時段，預覽風景色調</div>
+<div class="hint" data-en="Select a time to preview the default schedule">點選時間，預覽三個時段的螢幕色調</div>
 <div class="switch" role="group" aria-label="Preview">
 <button aria-pressed="true"><svg><use href="#day"/></svg><span>07:00</span><b data-en="Original">原色</b></button><button aria-pressed="false"><svg><use href="#dusk"/></svg><span>21:00</span><b data-en="Warm">暖黃</b></button><button aria-pressed="false"><svg><use href="#night"/></svg><span>01:00</span><b data-en="Amber gray">琥珀灰階</b></button>
 </div></div>
 </section>
 <section class="wrap feature" id="features"><div>
-<div class="eyebrow" data-en="CUSTOM SCHEDULE">自訂排程</div>
-<h2 data-en="Your screen, on your schedule.">每個時段，都能調成你喜歡的顏色。</h2>
-<h3 data-en="Pick a tint for each period">分時段調整色調</h3>
-<p data-en="Choose a preset or enter a hex color. Adjust the strength and preview it for 10 seconds before saving. Periods can span midnight.">從暖黃、琥珀、玫瑰或冷藍開始，也能填入色碼。調好強度，先預覽 10 秒再儲存。時段可跨午夜。</p>
+<div class="eyebrow" data-en="FLEXIBLE SCHEDULING">彈性設定</div>
+<h2 data-en="Ease into warmer colors, one step at a time.">想讓螢幕慢慢變暖？試試分段調整。</h2>
+<h3 data-en="Choose how warm each step feels">從淡暖色到深琥珀，強度自己調</h3>
+<p data-en="Try 30% warmth at 7 PM, then 65% at 9 PM. Each period can span midnight and has its own color, strength and grayscale setting. Preview it for 10 seconds before saving.">例如晚上 7 點先用 30% 暖黃，9 點再調到 65%。每段都能跨午夜，也能單獨設定色碼、強度和灰階。儲存前可以先預覽 10 秒。</p>
 <h3 data-en="Pause grayscale, keep the warmth">暫停灰階，保留暖色</h3>
 <p data-en="Need color for a photo? Pause grayscale for 15, 30 or 60 minutes, or until the end of the night. The tint stays on.">想看照片時，可以暫停灰階 15 分鐘、30 分鐘、1 小時，或是今晚都停用。畫面仍會保留暖色。</p>
 <h3 data-en="Edit your schedule in JSON">用 JSON 管理排程</h3>
 <p data-en="Edit schedule.json beside the EXE. NightGray reloads changes within seconds and flags overlapping periods.">直接編輯程式旁的 schedule.json，儲存後幾秒內就會生效。時段重疊時，面板會提醒你。</p>
 <a class="textlink" href="https://github.com/MarkHungBuddha/NightGray/blob/main/schedule.example.json" data-en="View sample schedule ↗">查看排程範例 ↗</a>
 </div><figure><img src="panel.png?v=11" alt="NightGray" width="460" height="598"><figcaption data-en="Windows 11 · English interface">Windows 11 實際畫面 · 繁體中文介面</figcaption></figure></section>
+<section class="wrap care" id="eye-care" aria-labelledby="care-title">
+<div>
+<div class="eyebrow" data-en="SCREEN TIME &amp; EYE COMFORT">用眼與休息</div>
+<h2 id="care-title" data-en="When did you last look away from your screen?">你多久沒抬頭看遠了？</h2>
+<p data-en="Long stretches at a screen can leave your eyes dry and tired, blur your vision or cause a headache. A 2018 review estimated that at least half of computer users may experience digital eye strain.">長時間盯著螢幕，可能讓眼睛乾澀、痠累，看東西變得模糊，有時還會頭痛。2018 年一篇眼科文獻回顧估計，電腦使用者中可能有一半以上曾出現數位眼疲勞的症狀。</p>
+<a class="source" href="https://pubmed.ncbi.nlm.nih.gov/29963645/" data-en="Sheppard &amp; Wolffsohn · BMJ Open Ophthalmology, 2018 ↗">數位眼疲勞文獻回顧 · BMJ Open Ophthalmology，2018 ↗</a>
+<h3 data-en="Does a warmer screen help?">把畫面調暖，就不會累嗎？</h3>
+<p data-en="NightGray lets you pick a tint you find comfortable. In a one-month randomized study with 47 participants who completed both surveys, the group using color temperature software reported no statistically significant improvement in eye strain symptoms. Keep taking breaks even with a warmer screen.">一項為期一個月的隨機分組研究中，47 人完成了前後測。使用色溫調整軟體的那一組，眼疲勞症狀並未顯著改善。用 NightGray 調到自己看得舒服的色調後，還是要記得休息。</p>
+<a class="source" href="https://pubmed.ncbi.nlm.nih.gov/42376338/" data-en="Massa et al. · Digital Journal of Ophthalmology, 2025 ↗">螢幕設定與眼疲勞研究 · Digital Journal of Ophthalmology，2025 ↗</a>
+</div>
+<aside>
+<svg viewBox="0 0 64 36" aria-hidden="true"><path d="M2 18Q32-15 62 18Q32 51 2 18Z"/><circle cx="32" cy="18" r="11"/><circle cx="32" cy="18" r="4" fill="currentColor"/></svg>
+<h3 data-en="Try the 20-20-20 rule">試試 20-20-20 護眼法</h3>
+<p data-en="The American Optometric Association recommends taking regular breaks to look into the distance.">美國驗光學會建議，定時讓眼睛看遠。</p>
+<dl>
+<div><dt data-en="After every">每看螢幕</dt><dd data-en="20 minutes">20 分鐘</dd></div>
+<div><dt data-en="Look at something at least">看向約</dt><dd data-en="20 feet away">6 公尺外</dd></div>
+<div><dt data-en="Keep looking for">維持</dt><dd data-en="20 seconds">20 秒</dd></div>
+</dl>
+<a class="source" href="https://www.aoa.org/AOA/Documents/Practice%20Management/Patient%20and%20Community%20Education%20Downloads/Q23_DigitalEyeStrain_Flyer_Flat.pdf" data-en="American Optometric Association guide (PDF) ↗">美國驗光學會用眼指南（PDF）↗</a>
+</aside>
+</section>
 <section id="install"><div class="wrap">
 <div class="eyebrow" data-en="GET STARTED">安裝指南</div>
 <h2 data-en="One file. No installer.">下載後，直接執行。</h2>
